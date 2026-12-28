@@ -41,7 +41,8 @@ from webmo import WebMOREST, util
 # prompts for the password; the session is closed at the end of the block
 with WebMOREST("https://server/cgi-bin/webmo/rest.cgi", "alice") as rest:
     template = rest.get_templates("orca")["Optimize + Vib Freq"]
-    variables = {"geometry": util.xyz_from_name("water"), "method": "B3LYP", "basisSet": "def2-TZVP"}
+    variables = {"geometry": util.xyz_from_name("water"), "cartesianCoordinates": True,
+                 "method": "B3LYP", "basisSet": "def2-TZVP"}
     input_file = rest.generate_input(template, variables)
 
     job = rest.submit_job("water", input_file, "orca")
@@ -81,8 +82,14 @@ template = rest.get_templates("gamess")["Geometry Optimization"]
 basis = util.get_option_matching(template, "basisSet", "6-31G(d)")   # "N31 NGAUSS=6 NDFUNC=1"
 ```
 
-`submit_job()` also accepts input text that you wrote yourself. Choose the queue and cores with
-`queue`, `nodes` and `ppn`; `get_engines()` lists the engines and queues available to you.
+Some engines' templates (e.g. ORCA and GAMESS) expect a Z-matrix unless the `cartesianCoordinates`
+variable is `True`, so set it when `template["variables"]` has it and the geometry is XYZ. GAMESS also
+needs atomic numbers (`util.xyz_from_name(name, include_atomic_number=True)`), and xtb its own format
+(`xtb_format=True`).
+
+`submit_job()` also accepts input text that you wrote yourself. Choose the cores with `nodes` and
+`ppn`. Only servers that run jobs through an external batch queue also need `queue`;
+`get_engines()` lists the engines and any queues available to you.
 
 ### Finding jobs and getting results
 
@@ -128,7 +135,9 @@ selections, call `get_variables()` in a later cell:
 ```python
 from webmo.gui import JupyterGUI
 
-gui = JupyterGUI(template, ["method", "basisSet"], {"geometry": util.xyz_from_name("water")})
+template = rest.get_templates("orca")["Optimize + Vib Freq"]
+gui = JupyterGUI(template, ["method", "basisSet"],
+                 {"geometry": util.xyz_from_name("water"), "cartesianCoordinates": True})
 gui.display()
 ```
 
@@ -170,8 +179,8 @@ recommendations for density fitting and direct SCF. It takes the same template a
 
 ```python
 template = rest.get_templates("orca")["Optimize + Vib Freq"]
-variables = {"geometry": util.xyz_from_name("caffeine"), "method": "B3LYP",
-             "basisSet": "def2-TZVP", "nproc": 8}
+variables = {"geometry": util.xyz_from_name("caffeine"), "cartesianCoordinates": True,
+             "method": "B3LYP", "basisSet": "def2-TZVP", "nproc": 8}
 result = rest.estimate_job(template, variables, nodes=1, ppn=8)
 print(result["formatted"])   # e.g. "~20-40 minutes", or "unknown" (see result["unknown_reason"])
 print(result["recommend"])   # e.g. {"densityFitting": "on", "directSCF": "on"}
