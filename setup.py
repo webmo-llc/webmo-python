@@ -25,8 +25,8 @@ setup(
   description = 'A Python-based interface to WebMO',
   author = 'J.R. Schmidt',
   author_email = 'schmidt@webmo.net',
-  url = 'https://github.com/jrschmidt2/webmo-python',
-  download_url = 'https://github.com/jrschmidt2/webmo-python/archive/refs/tags/%s.tar.gz' % version,
+  url = 'https://github.com/webmo-llc/webmo-python',
+  download_url = 'https://github.com/webmo-llc/webmo-python/archive/refs/tags/%s.tar.gz' % version,
   keywords = ['WEBMO', 'REST', 'API'],
   install_requires=[
           'requests',
