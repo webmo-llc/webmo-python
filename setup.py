@@ -23,6 +23,8 @@ setup(
   version = version,
   license='MIT',
   description = 'A Python-based interface to WebMO',
+  long_description = read('README.md'),
+  long_description_content_type = 'text/markdown',
   author = 'J.R. Schmidt',
   author_email = 'schmidt@webmo.net',
   url = 'https://github.com/webmo-llc/webmo-python',
@@ -37,6 +39,6 @@ setup(
       "util": ["PubChemPy", "numpy"],  #webmo.util imports numpy
       "gui": ["questionary", "ipywidgets"],
       "render": ["playwright"],  #headless image rendering; also run: python -m playwright install chromium
-      "all": ["numpy", "PubChemPy", "questionary", "ipywidgets"]
+      "all": ["numpy", "PubChemPy", "questionary", "ipywidgets"]  #omits render on purpose: its dependencies are very large
   }
 )
